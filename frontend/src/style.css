@@ -1,0 +1,288 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f6ef;
+  color: #163b34;
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1050px;
+  margin: 5vh auto;
+  background: white;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 20px 65px #143d3310;
+  width: 94%;
+}
+aside,
+article {
+  background: #103e38;
+  color: white;
+}
+aside {
+  padding: 11%;
+  display: flex;
+  flex-direction: column;
+}
+.brand,
+button,
+header,
+nav,
+.row,
+.add,
+h3,
+.grow:has(input),
+article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  font-size: 23px;
+  letter-spacing: -1px;
+}
+.brand svg {
+  color: #45b78c;
+  width: 30px;
+  height: 30px;
+}
+aside > svg {
+  margin-top: auto;
+  width: 100%;
+}
+h1,
+h2 {
+  letter-spacing: -1.7px;
+  line-height: 1.1;
+  margin: 12px 0;
+}
+h1 {
+  font-size: clamp(38px, 4vw, 58px);
+  margin-top: 70px;
+}
+em,
+article small {
+  color: #a5edc6;
+  font-style: normal;
+}
+p {
+  color: #61736e;
+  margin: 8px 0 20px;
+}
+aside p {
+  color: #d1e6dd;
+  font-size: 18px;
+}
+.auth section {
+  padding: 10% 13%;
+  align-self: center;
+  font-size: 15px;
+}
+h2 {
+  font-size: 36px;
+}
+small {
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  font-size: 12px;
+  color: #167454;
+}
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: 600;
+}
+input,
+button {
+  font: inherit;
+  border-radius: 10px;
+  padding: 12px 15px;
+}
+input {
+  border: 1px solid #cfdcd6;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  font-weight: 400;
+  outline-color: #168062;
+}
+label input {
+  margin-top: 5px;
+}
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #127257;
+  flex: none;
+  margin: 0;
+}
+button {
+  cursor: pointer;
+  justify-content: center;
+  background: #12684f;
+  color: white;
+  border: none;
+  font-weight: 600;
+}
+button:hover {
+  background: #0a503d;
+}
+button:disabled {
+  opacity: 0.65;
+}
+button svg {
+  width: 19px;
+  height: 19px;
+}
+.icon {
+  background: transparent;
+  color: #43645a;
+  padding: 9px;
+  gap: 6px;
+}
+.icon:hover,
+.active {
+  background: #e3f3ea;
+  color: #10563e;
+}
+.pass {
+  position: relative;
+  display: block;
+}
+.pass input {
+  padding-right: 48px;
+}
+.pass button {
+  position: absolute;
+  right: 6px;
+  top: 11px;
+}
+.primary {
+  width: 100%;
+  margin: 24px 0 18px;
+}
+a {
+  color: #12684f;
+  font-weight: 600;
+}
+sub {
+  display: block;
+  font-weight: 400;
+  color: #61736e;
+}
+[role="alert"] {
+  color: #aa3422;
+  background: #fff1e8;
+  padding: 10px;
+}
+header,
+article {
+  justify-content: space-between;
+}
+header {
+  background: white;
+  padding: 18px 7%;
+}
+nav a {
+  padding: 8px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.desk {
+  width: min(94%, 880px);
+  margin: 45px auto;
+}
+article,
+.desk section {
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.desk section {
+  background: white;
+}
+.score {
+  display: grid;
+  gap: 5px;
+  color: #cbf2dd;
+}
+.score b {
+  font-size: 26px;
+}
+progress {
+  accent-color: #ffcb77;
+}
+h3 {
+  margin-top: 0;
+  font-size: 22px;
+}
+.row {
+  padding: 15px 0;
+  border-bottom: 1px solid #e5ede9;
+}
+.row p,
+.row label {
+  margin: 0;
+}
+.grow,
+article div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+article .score {
+  flex: none;
+}
+s {
+  color: #799087;
+}
+@media (max-width: 740px) {
+  .auth {
+    display: block;
+    margin: 14px auto;
+  }
+  aside {
+    padding: 20px;
+  }
+  aside > svg,
+  aside p,
+  h1 {
+    display: none;
+  }
+  .auth section {
+    padding: 30px 7%;
+  }
+  header,
+  article {
+    flex-direction: column;
+    gap: 16px;
+  }
+  nav,
+  .row {
+    gap: 4px;
+    font-size: 14px;
+  }
+  article {
+    align-items: start;
+  }
+  .desk {
+    margin: 18px auto;
+  }
+  .desk section,
+  article {
+    padding: 19px;
+  }
+  .row button {
+    padding: 8px;
+  }
+  h2 {
+    font-size: 30px;
+  }
+}

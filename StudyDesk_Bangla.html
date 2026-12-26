@@ -1,0 +1,1124 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudyDesk | বাংলা কোড গাইড</title><style>
+*{box-sizing:border-box}body{max-width:960px;margin:0 auto;padding:4%;background:#f3f6ef;color:#133e36;font:18px/1.75 "Nirmala UI",sans-serif}header{background:#103e38;color:white;padding:6%;border-radius:22px}h1,h2{line-height:1.35}h1{margin:10px 0}h2{font-size:26px}a{color:#146048;text-decoration:none}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:5px;margin:26px 0}section{background:white;padding:4%;margin:24px 0;border-radius:18px;overflow-wrap:anywhere}details{position:relative;background:#122f2c;color:#e4f8eb;border-radius:12px;margin:16px 0}summary{padding:16px 82px 16px 16px;color:#a5edc6;cursor:pointer;font-size:16px}button{position:absolute;top:10px;right:10px;border:0;background:#ffcb77;padding:9px;border-radius:6px;cursor:pointer}pre{font:14px/1.65 Consolas,monospace;padding:14px;overflow:auto;max-height:560px;border-top:1px solid #365953;margin:0} @media print{pre{max-height:none;white-space:pre-wrap}button{display:none}}</style>
+<header id="top">STUDYDESK / FULL STACK LAB<h1>শুরু থেকে নিজের ড্যাশবোর্ড</h1>Django REST Framework · PostgreSQL · JWT · React · Git</header><nav><a href="#p1">01 · শুরু করার আগে</a><a href="#p2">02 · PostgreSQL-এ ডেটাবেস তৈরি</a><a href="#p3">03 · Python environment ও Django</a><a href="#p4">04 · Settings ও model</a><a href="#p5">05 · Serializer দিয়ে তথ্য যাচাই</a><a href="#p6">06 · View ও REST endpoint</a><a href="#p7">07 · Migration ও admin account</a><a href="#p8">08 · Vite ও React setup</a><a href="#p9">09 · JWT flow ধরে বোঝো</a><a href="#p10">10 · Registration ও login form</a><a href="#p11">11 · User ও admin dashboard</a><a href="#p12">12 · ওয়েবসাইট চালাও ও request দেখো</a><a href="#p13">13 · Test ও সমস্যা সমাধান</a><a href="#p14">14 · Git থেকে GitHub</a><a href="#p15">15 · নিজে একটি feature বানাও</a><a href="#p16">16 · পরের দিন আবার চালাতে</a></nav><section id="p1"><a href="#top">↑ সূচি</a><h2>01 · শুরু করার আগে</h2><p>StudyDesk-এ প্রতিটি শিক্ষার্থীর নিজের তালিকা আছে। একজন ব্যবহারকারী একাধিক Task তৈরি করতে পারে। Admin অ্যাকাউন্ট চালু বা বন্ধ করতে পারে। Login হয় username দিয়ে। ইমেইল এখানে যোগাযোগের তথ্য, একাধিক অ্যাকাউন্টে একই ইমেইল দেওয়া যায়।</p><p>দুটি পথ আছে। প্রথমবার ZIP extract করে StudyDesk ফোল্ডারটি VS Code দিয়ে খোলো। ফাইলগুলোর কোড আগে থেকেই আছে। শুধু সেটআপের কমান্ড চালাও। দ্বিতীয়বার আলাদা খালি ফোল্ডারে একই ধাপ ধরে প্রতিটি ফাইল বানাও। ফাইলের নামের ওপর ক্লিক করলে কোড লুকানো বা দেখানো যায়।</p><p>Windows-এ Python 3.12, Node.js 22.12+ বা 24, PostgreSQL 16 সহ pgAdmin, Git ও VS Code ইনস্টল করো। VS Code → Terminal → New Terminal → পাশে তীর থেকে Command Prompt বেছে নাও। নিচের shell কমান্ডগুলো CMD-এর জন্য।</p><details open><summary>CMD · প্রজেক্টের মূল ফোল্ডার</summary><button>Copy</button><pre>py -3.12 --version
+node -v
+npm -v
+git --version
+git init -b main</pre></details><p>শুরুতেই এটি রাখো। .env ও ইনস্টল করা প্যাকেজ Git-এ যাবে না।</p><details open><summary>.gitignore</summary><button>Copy</button><pre>.venv/
+venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+*.log
+.vscode/
+.DS_Store</pre></details></section><section id="p2"><a href="#top">↑ সূচি</a><h2>02 · PostgreSQL-এ ডেটাবেস তৈরি</h2><p>pgAdmin খুলে Servers → PostgreSQL → Databases → postgres নির্বাচন করো। Query Tool খুলে নিচের লাইন দুটি আলাদা করে সিলেক্ট করে একবার করে চালাও। Auto-commit চালু রাখো। প্রথমে নিজের একটি নতুন পাসওয়ার্ড বসাও। উদাহরণের শব্দটি ব্যবহার কোরো না। সহজে সেটআপের জন্য letters ও digits মিলিয়ে দীর্ঘ random password ব্যবহার করতে পারো।</p><details open><summary>SQL · pgAdmin</summary><button>Copy</button><pre>CREATE ROLE desk_user LOGIN PASSWORD &#x27;REPLACE_WITH_YOUR_PASSWORD&#x27;;
+CREATE DATABASE studydesk OWNER desk_user;</pre></details></section><section id="p3"><a href="#top">↑ সূচি</a><h2>03 · Python environment ও Django</h2><p>সব কমান্ড StudyDesk থেকে শুরু। নতুন করে লিখলে আগে VS Code Explorer দিয়ে backend ফোল্ডার তৈরি করো। তারপর নিচের requirements.txt ফাইলটি backend-এর ভেতরে রাখো।</p><p>Django ওয়েব অ্যাপ চালায়। DRF JSON API বানায়। SimpleJWT token দেয়। psycopg PostgreSQL-এর সঙ্গে কথা বলে। dotenv গোপন configuration পড়ে।</p><details open><summary>backend/requirements.txt</summary><button>Copy</button><pre>Django==5.2.20
+djangorestframework==3.18.3
+djangorestframework_simplejwt==5.5.1
+PyJWT==2.15.1
+python-dotenv==1.2.4
+psycopg[binary]==3.3.11</pre></details><details open><summary>CMD · Terminal 1</summary><button>Copy</button><pre>py -3.12 -m venv .venv
+.venv\Scripts\activate.bat
+cd backend
+python -m pip install -r requirements.txt</pre></details><details open><summary>শুধু খালি প্রজেক্টে লিখলে · backend থেকে</summary><button>Copy</button><pre>django-admin startproject config .
+python manage.py startapp desk</pre></details><p>নতুন করে লিখলে এই নমুনা ফাইলটিও তৈরি করো।</p><details open><summary>backend/.env.example</summary><button>Copy</button><pre>SECRET_KEY=
+DB_NAME=studydesk
+DB_USER=desk_user
+DB_PASSWORD=
+DB_HOST=127.0.0.1
+DB_PORT=5432</pre></details><details open><summary>CMD · প্রথমবার মাত্র</summary><button>Copy</button><pre>copy .env.example .env
+python -c &quot;import secrets; print(secrets.token_hex(40))&quot;</pre></details><p>কমান্ডের random output কপি করে backend/.env ফাইলে SECRET_KEY= এর পরে বসাও। DB_PASSWORD= এর পরে SQL-এ দেওয়া পাসওয়ার্ড বসাও। Save করো। .env.example খালি রাখো। VS Code-এ Ctrl+Shift+P → Python: Select Interpreter থেকে .venv বেছে নাও।</p></section><section id="p4"><a href="#top">↑ সূচি</a><h2>04 · Settings ও model</h2><p>নিচের path সবসময় প্রজেক্টের মূল ফোল্ডার থেকে দেখানো। হাতে বানালে সংশ্লিষ্ট ফাইলের পুরোনো কোড পুরো বদলে দাও। startproject ও startapp যে __init__.py ফাইল তৈরি করে সেগুলো রেখে দাও।</p><p>manage.py Django command চালানোর প্রবেশপথ।</p><details open><summary>backend/manage.py</summary><button>Copy</button><pre>import os
+import sys
+
+if __name__ == &quot;__main__&quot;:
+    os.environ.setdefault(&quot;DJANGO_SETTINGS_MODULE&quot;, &quot;config.settings&quot;)
+    from django.core.management import execute_from_command_line
+    execute_from_command_line(sys.argv)</pre></details><p>DATABASES থেকে সংযোগের তথ্য আসে। JWTAuthentication token থেকে request.user খুঁজে দেয়। IsAuthenticated ডিফল্ট হওয়ায় public endpoint আলাদা করে খুলতে হয়।</p><details open><summary>backend/config/settings.py</summary><button>Copy</button><pre>import os
+from datetime import timedelta
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / &quot;.env&quot;)
+SECRET_KEY = os.environ[&quot;SECRET_KEY&quot;]
+DEBUG = True  # Local practice only
+ALLOWED_HOSTS = [&quot;127.0.0.1&quot;, &quot;localhost&quot;]
+ROOT_URLCONF = &quot;config.urls&quot;
+INSTALLED_APPS = [
+    &quot;django.contrib.auth&quot;,
+    &quot;django.contrib.contenttypes&quot;,
+    &quot;rest_framework&quot;,
+    &quot;rest_framework_simplejwt.token_blacklist&quot;,
+    &quot;desk&quot;,
+]
+MIDDLEWARE = [
+    &quot;django.middleware.security.SecurityMiddleware&quot;,
+    &quot;django.middleware.common.CommonMiddleware&quot;,
+]
+DATABASES = {
+    &quot;default&quot;: {
+        &quot;ENGINE&quot;: &quot;django.db.backends.postgresql&quot;,
+        &quot;NAME&quot;: os.environ[&quot;DB_NAME&quot;],
+        &quot;USER&quot;: os.environ[&quot;DB_USER&quot;],
+        &quot;PASSWORD&quot;: os.environ[&quot;DB_PASSWORD&quot;],
+        &quot;HOST&quot;: os.environ[&quot;DB_HOST&quot;],
+        &quot;PORT&quot;: os.environ[&quot;DB_PORT&quot;],
+    }
+}
+DEFAULT_AUTO_FIELD = &quot;django.db.models.BigAutoField&quot;
+USE_TZ = True
+TIME_ZONE = &quot;Asia/Dhaka&quot;
+AUTH_PASSWORD_VALIDATORS = [
+    {&quot;NAME&quot;: &quot;django.contrib.auth.password_validation.&quot; + name}
+    for name in [&quot;MinimumLengthValidator&quot;, &quot;UserAttributeSimilarityValidator&quot;,
+                 &quot;CommonPasswordValidator&quot;, &quot;NumericPasswordValidator&quot;]
+]
+REST_FRAMEWORK = {
+    &quot;DEFAULT_AUTHENTICATION_CLASSES&quot;: [
+        &quot;rest_framework_simplejwt.authentication.JWTAuthentication&quot;
+    ],
+    &quot;DEFAULT_PERMISSION_CLASSES&quot;: [&quot;rest_framework.permissions.IsAuthenticated&quot;],
+    &quot;DEFAULT_RENDERER_CLASSES&quot;: [&quot;rest_framework.renderers.JSONRenderer&quot;],
+}
+SIMPLE_JWT = {
+    &quot;ACCESS_TOKEN_LIFETIME&quot;: timedelta(minutes=5),
+    &quot;REFRESH_TOKEN_LIFETIME&quot;: timedelta(hours=8),
+}</pre></details><p>Task টেবিলে owner_id দিয়ে Django-র User-এর সঙ্গে সম্পর্ক হয়। CASCADE থাকায় User মুছলে তার Task-ও মুছে যায়। অ্যাকাউন্ট Disable করলে তথ্য থাকে।</p><details open><summary>backend/desk/models.py</summary><button>Copy</button><pre>from django.contrib.auth.models import User
+from django.db import models
+
+
+class Task(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name=&quot;tasks&quot;)
+    title = models.CharField(max_length=120)
+    done = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = [&quot;-id&quot;]</pre></details></section><section id="p5"><a href="#top">↑ সূচি</a><h2>05 · Serializer দিয়ে তথ্য যাচাই</h2><p>ধরো React থেকে {&quot;title&quot;:&quot;Learn DRF&quot;} এসেছে। TaskSerializer যাচাই করে title খালি কি না বা ১২০ অক্ষরের বেশি কি না। ডেটা ঠিক থাকলে view সেটি save করে। একই serializer আবার model থেকে JSON-এ পাঠানোর উপযোগী data দেয়।</p><p>RegisterSerializer-এ password শুধু ইনপুট। create_user password hash করে। fields-এ is_staff নেই বলে registration দিয়ে admin হওয়া যায় না। StatusSerializer দিয়ে শুধু is_active লেখা যায়।</p><details open><summary>backend/desk/serializers.py</summary><button>Copy</button><pre>from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
+from .models import Task
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+    email = serializers.EmailField(required=True)
+
+    class Meta:
+        model = User
+        fields = [&quot;id&quot;, &quot;username&quot;, &quot;email&quot;, &quot;password&quot;]
+
+    def validate(self, attrs):
+        candidate = User(username=attrs[&quot;username&quot;], email=attrs[&quot;email&quot;])
+        validate_password(attrs[&quot;password&quot;], candidate)
+        return attrs
+
+    def create(self, validated_data):
+        # create_user hashes the password.
+        return User.objects.create_user(**validated_data)
+
+
+class ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [&quot;id&quot;, &quot;username&quot;, &quot;email&quot;, &quot;is_staff&quot;, &quot;is_active&quot;]
+
+
+class TaskSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Task
+        fields = [&quot;id&quot;, &quot;title&quot;, &quot;done&quot;, &quot;created_at&quot;]
+        read_only_fields = [&quot;created_at&quot;]
+
+
+class StatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [&quot;id&quot;, &quot;is_active&quot;]</pre></details></section><section id="p6"><a href="#top">↑ সূচি</a><h2>06 · View ও REST endpoint</h2><p>কোন URL-এ কে কী করতে পারবে তা এখানে ঠিক হয়। React-এ Admin button লুকানো শুধু UI-এর কাজ। সার্ভারে IsAdminUser আলাদাভাবে is_staff পরীক্ষা করে।</p><p>get_queryset() শুধু নিজের row ফেরায়। অন্যের task ID দিয়ে PATCH করলেও 404 হবে। perform_create() owner বসায়, তাই frontend থেকে owner পাঠানোর প্রয়োজন নেই।</p><details open><summary>backend/desk/views.py</summary><button>Copy</button><pre>from django.contrib.auth.models import User
+from rest_framework import generics, viewsets
+from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from .models import Task
+from .serializers import (
+    RegisterSerializer, ProfileSerializer, StatusSerializer, TaskSerializer,
+)
+
+
+class RegisterView(generics.CreateAPIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    serializer_class = RegisterSerializer
+
+
+class MeView(APIView):
+    def get(self, request):
+        return Response(ProfileSerializer(request.user).data)
+
+
+class TaskViewSet(viewsets.ModelViewSet):
+    serializer_class = TaskSerializer
+
+    def get_queryset(self):
+        # Also scopes retrieve, update and delete by owner.
+        return Task.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+
+class MembersView(generics.ListAPIView):
+    permission_classes = [IsAdminUser]
+    queryset = User.objects.order_by(&quot;-id&quot;)
+    serializer_class = ProfileSerializer
+
+
+class StatusView(generics.UpdateAPIView):
+    permission_classes = [IsAdminUser]
+    queryset = User.objects.filter(is_staff=False, is_superuser=False)
+    serializer_class = StatusSerializer
+    http_method_names = [&quot;patch&quot;, &quot;options&quot;]</pre></details><p>SimpleRouter নিজে থেকেই list, create, retrieve, update ও delete-এর URL তৈরি করে। সব URL-এর শেষে slash রাখবে।</p><details open><summary>backend/config/urls.py</summary><button>Copy</button><pre>from django.urls import include, path
+from rest_framework.routers import SimpleRouter
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView, TokenRefreshView, TokenBlacklistView,
+)
+from desk.views import RegisterView, MeView, TaskViewSet, MembersView, StatusView
+
+router = SimpleRouter()
+router.register(&quot;tasks&quot;, TaskViewSet, basename=&quot;task&quot;)
+urlpatterns = [
+    path(&quot;api/register/&quot;, RegisterView.as_view()),
+    path(&quot;api/login/&quot;, TokenObtainPairView.as_view()),
+    path(&quot;api/refresh/&quot;, TokenRefreshView.as_view()),
+    path(&quot;api/logout/&quot;, TokenBlacklistView.as_view()),
+    path(&quot;api/me/&quot;, MeView.as_view()),
+    path(&quot;api/members/&quot;, MembersView.as_view()),
+    path(&quot;api/members/&lt;int:pk&gt;/&quot;, StatusView.as_view()),
+    path(&quot;api/&quot;, include(router.urls)),
+]</pre></details><details open><summary>API map · পড়ার জন্য</summary><button>Copy</button><pre>POST   /api/register/     username, email, password → 201
+POST   /api/login/        username, password → access, refresh
+POST   /api/refresh/      refresh → access
+POST   /api/logout/       refresh → blacklist
+GET    /api/me/           current account
+GET    /api/tasks/        list
+POST   /api/tasks/        title → 201
+GET    /api/tasks/7/      single task
+PATCH  /api/tasks/7/      {&quot;done&quot;:true}
+DELETE /api/tasks/7/      204
+GET    /api/members/      staff only
+PATCH  /api/members/3/    {&quot;is_active&quot;:false} → staff only</pre></details></section><section id="p7"><a href="#top">↑ সূচি</a><h2>07 · Migration ও admin account</h2><p>makemigrations মডেলের পরিবর্তন Python ফাইলে লেখে। migrate PostgreSQL-এ সেই পরিবর্তন প্রয়োগ করে। ZIP-এ migration আছে, তাই No changes detected স্বাভাবিক। createsuperuser-এ আলাদা username, email ও শক্তিশালী password দাও। টাইপ করার সময় password দেখা যাবে না।</p><details open><summary>CMD · Terminal 1 · backend</summary><button>Copy</button><pre>python manage.py check
+python manage.py makemigrations desk
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver</pre></details><p>এই terminal চালু রাখো। http://127.0.0.1:8000/api/me/ খুলে token ছাড়া 401 পেলে API কাজ করছে। শুধু 8000 খুললে 404 স্বাভাবিক। এখানে admin dashboard React-এ তৈরি।</p></section><section id="p8"><a href="#top">↑ সূচি</a><h2>08 · Vite ও React setup</h2><p>VS Code-এ দ্বিতীয় CMD খোলো। StudyDesk মূল ফোল্ডার থেকে শুরু করো। হাতে বানালে frontend ও frontend/src ফোল্ডার তৈরি করে নিচের ফাইলগুলো রাখো।</p><p>scripts-এর dev দিয়ে development server আর build দিয়ে dist ফোল্ডার তৈরি হয়।</p><details open><summary>frontend/package.json</summary><button>Copy</button><pre>{
+  &quot;name&quot;: &quot;studydesk&quot;,
+  &quot;private&quot;: true,
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;vite&quot;,
+    &quot;build&quot;: &quot;vite build&quot;
+  },
+  &quot;dependencies&quot;: {
+    &quot;lucide-react&quot;: &quot;^1.96.0&quot;,
+    &quot;react&quot;: &quot;^19.3.1&quot;,
+    &quot;react-dom&quot;: &quot;^19.3.1&quot;,
+    &quot;react-router-dom&quot;: &quot;^7.18.8&quot;,
+    &quot;vite&quot;: &quot;^7.3.8&quot;
+  },
+  &quot;devDependencies&quot;: {
+    &quot;prettier&quot;: &quot;^3.10.3&quot;
+  }
+}</pre></details><p>React root নামের div-এ পুরো application বসাবে।</p><details open><summary>frontend/index.html</summary><button>Copy</button><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot; /&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot; /&gt;
+    &lt;title&gt;StudyDesk · Learning workspace&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id=&quot;root&quot;&gt;&lt;/div&gt;
+    &lt;script type=&quot;module&quot; src=&quot;/src/main.jsx&quot;&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre></details><p>Browser /api/tasks/ চাইলে Vite সেটি 8000 পোর্টে Django-র কাছে পাঠায়। Dev proxy ব্যবহারে আলাদা CORS setup লাগে না।</p><details open><summary>frontend/vite.config.js</summary><button>Copy</button><pre>export default {
+  server: {
+    host: &quot;127.0.0.1&quot;,
+    port: 5173,
+    strictPort: true,
+    proxy: { &quot;/api&quot;: { target: &quot;http://127.0.0.1:8000&quot;, changeOrigin: true } },
+  },
+};</pre></details><details open><summary>CMD · Terminal 2 · ZIP থেকে চালালে</summary><button>Copy</button><pre>cd frontend
+npm ci</pre></details><details open><summary>শুধু হাতে তৈরি করলে · lockfile না থাকলে আগের ব্লকের বদলে</summary><button>Copy</button><pre>cd frontend
+npm install</pre></details></section><section id="p9"><a href="#top">↑ সূচি</a><h2>09 · JWT flow ধরে বোঝো</h2><p>Login সফল হলে দুটি token আসে। access token ৫ মিনিটের জন্য memory-তে থাকে। refresh token ৮ ঘণ্টা পর্যন্ত ব্যবহার করা যায় এবং এই tab-এর sessionStorage-এ রাখা হয়। পেজ reload করলে access হারায়। তখন renew() refresh পাঠিয়ে নতুন access আনে। 401 এলে একবার পুনরায় চেষ্টা করে। 403 মানে permission নেই।</p><p>Logout এ browser token সরিয়ে refresh blacklist করার request পাঠায়। আগে দেওয়া access মেয়াদ শেষ হওয়া পর্যন্ত কাজ করতে পারে। Token কাউকে পাঠাবে না। এটি local শেখার project। JavaScript sessionStorage পড়তে পারে। Production-এ XSS প্রতিরোধ, HttpOnly Secure cookie সহ CSRF সুরক্ষা, HTTPS, throttling, DEBUG=False ও আলাদা deployment configuration পরিকল্পনা করো।</p><p>প্রথমে request(), এরপর login(), তারপর api() পড়ো। Authorization header-এ Bearer-এর পরে একটি space থাকে। 204 এ কোনো JSON body নেই।</p><details open><summary>frontend/src/api.js</summary><button>Copy</button><pre>// The refresh token survives a page reload in this tab.
+let access = null;
+let pending = null;
+export const hasSession = () =&gt; Boolean(sessionStorage.getItem(&quot;refresh&quot;));
+
+export async function request(path, method = &quot;GET&quot;, body, token) {
+  const headers = { &quot;Content-Type&quot;: &quot;application/json&quot; };
+  if (token) headers.Authorization = &quot;Bearer &quot; + token;
+  const response = await fetch(&quot;/api/&quot; + path, {
+    method,
+    headers,
+    body: JSON.stringify(body),
+  });
+  if (response.status === 204) return null;
+  const data = await response
+    .json()
+    .catch(() =&gt; ({ detail: &quot;Check the Django server.&quot; }));
+  if (!response.ok) {
+    const message = data.detail || Object.values(data).flat().join(&quot; &quot;);
+    throw Object.assign(new Error(message), { status: response.status });
+  }
+  return data;
+}
+
+export async function login(credentials) {
+  const pair = await request(&quot;login/&quot;, &quot;POST&quot;, credentials);
+  access = pair.access;
+  sessionStorage.setItem(&quot;refresh&quot;, pair.refresh);
+}
+
+export function clear() {
+  access = null;
+  sessionStorage.removeItem(&quot;refresh&quot;);
+  window.dispatchEvent(new Event(&quot;signed-out&quot;));
+}
+
+export async function logout() {
+  const refresh = sessionStorage.getItem(&quot;refresh&quot;);
+  clear();
+  await request(&quot;logout/&quot;, &quot;POST&quot;, { refresh });
+}
+
+async function renew() {
+  const refresh = sessionStorage.getItem(&quot;refresh&quot;);
+  try {
+    const data = await request(&quot;refresh/&quot;, &quot;POST&quot;, { refresh });
+    if (refresh !== sessionStorage.getItem(&quot;refresh&quot;))
+      throw new Error(&quot;Session changed&quot;);
+    access = data.access;
+  } catch (error) {
+    if (error.status === 401 || error.status === 400) clear();
+    throw error;
+  }
+}
+
+export async function api(path, method = &quot;GET&quot;, body) {
+  // Share one refresh request if multiple components need a token.
+  const refreshOnce = () =&gt;
+    (pending ??= renew().finally(() =&gt; {
+      pending = null;
+    }));
+  if (!access) await refreshOnce();
+  try {
+    return await request(path, method, body, access);
+  } catch (error) {
+    if (error.status !== 401) throw error;
+    await refreshOnce();
+    try {
+      return await request(path, method, body, access);
+    } catch (retry) {
+      if (retry.status === 401) clear();
+      throw retry;
+    }
+  }
+}</pre></details></section><section id="p10"><a href="#top">↑ সূচি</a><h2>10 · Registration ও login form</h2><p>register prop একই component-কে দুইভাবে দেখায়। useState পরিবর্তন হলে React আবার UI আঁকে। submit-এ preventDefault() browser reload বন্ধ রাখে। FormData input-এর name ধরে value পড়ে। register সফল হলে login চলে।</p><p>confirm password কেবল browser-এ মিলিয়ে দেখা হয়। আসল password validation Django করে।</p><details open><summary>frontend/src/Auth.jsx</summary><button>Copy</button><pre>import React, { useState } from &quot;react&quot;;
+import { Link } from &quot;react-router-dom&quot;;
+import { ArrowRight, Eye, EyeOff, BookOpen } from &quot;lucide-react&quot;;
+import { request, login } from &quot;./api&quot;;
+
+export const Brand = () =&gt; (
+  &lt;strong className=&quot;brand&quot;&gt;
+    &lt;BookOpen /&gt;
+    StudyDesk
+  &lt;/strong&gt;
+);
+
+export default function Auth({ register, onLogin }) {
+  const [error, setError] = useState(&quot;&quot;);
+  const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+  async function submit(event) {
+    event.preventDefault();
+    const { username, email, password, confirm } = Object.fromEntries(
+      new FormData(event.currentTarget),
+    );
+    if (register &amp;&amp; password !== confirm)
+      return setError(&quot;Passwords do not match.&quot;);
+    setBusy(true);
+    setError(&quot;&quot;);
+    try {
+      if (register)
+        await request(&quot;register/&quot;, &quot;POST&quot;, { username, email, password });
+      await login({ username, password });
+      await onLogin();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    &lt;main className=&quot;auth&quot;&gt;
+      &lt;aside&gt;
+        &lt;Brand /&gt;
+        &lt;h1&gt;
+          Small steps.
+          &lt;br /&gt;
+          &lt;em&gt;Real progress.&lt;/em&gt;
+        &lt;/h1&gt;
+        &lt;p&gt;
+          Plan your next study session and keep track of what you’ve learned.
+        &lt;/p&gt;
+        &lt;svg viewBox=&quot;0 0 420 235&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;circle cx=&quot;220&quot; cy=&quot;117&quot; r=&quot;104&quot; fill=&quot;#ffcb77&quot; /&gt;
+          &lt;path d=&quot;M25 205H395&quot; stroke=&quot;#92cfb5&quot; strokeWidth=&quot;3&quot; /&gt;
+          &lt;g stroke=&quot;#103e38&quot; strokeWidth=&quot;5&quot; strokeLinejoin=&quot;round&quot;&gt;
+            &lt;path
+              fill=&quot;#fff8df&quot;
+              d=&quot;M62 161H311Q293 182 311 202H62Q35 182 62 161&quot;
+            /&gt;
+            &lt;path
+              fill=&quot;#99ddba&quot;
+              d=&quot;M74 119H337Q366 138 337 160H74Q91 139 74 119&quot;
+            /&gt;
+            &lt;path fill=&quot;#ff916e&quot; d=&quot;M97 77H297Q279 97 297 118H97Q67 98 97 77&quot; /&gt;
+            &lt;path fill=&quot;#fff8df&quot; d=&quot;M210 77V132L226 119L241 132V77Z&quot; /&gt;
+            &lt;path
+              d=&quot;M108 98H174M119 139H187M85 182H218&quot;
+              strokeLinecap=&quot;round&quot;
+            /&gt;
+          &lt;/g&gt;
+          &lt;path
+            fill=&quot;#fff9da&quot;
+            d=&quot;M62 22l6 22 22 6-22 6-6 22-6-22-22-6 22-6zm286 30 5 17 17 5-17 5-5 17-5-17-17-5 17-5z&quot;
+          /&gt;
+        &lt;/svg&gt;
+      &lt;/aside&gt;
+      &lt;section&gt;
+        &lt;form onSubmit={submit}&gt;
+          &lt;small&gt;YOUR WORKSPACE&lt;/small&gt;
+          &lt;h2&gt;{register ? &quot;Create account&quot; : &quot;Welcome back&quot;}&lt;/h2&gt;
+          &lt;p&gt;
+            {register
+              ? &quot;Start your personal study list.&quot;
+              : &quot;Sign in to continue learning.&quot;}
+          &lt;/p&gt;
+          &lt;label&gt;
+            Username
+            &lt;input
+              name=&quot;username&quot;
+              required
+              maxLength={150}
+              autoComplete=&quot;username&quot;
+            /&gt;
+          &lt;/label&gt;
+          {register &amp;&amp; (
+            &lt;label&gt;
+              Email
+              &lt;input name=&quot;email&quot; type=&quot;email&quot; required autoComplete=&quot;email&quot; /&gt;
+            &lt;/label&gt;
+          )}
+          &lt;label&gt;
+            Password
+            &lt;span className=&quot;pass&quot;&gt;
+              &lt;input
+                name=&quot;password&quot;
+                type={show ? &quot;text&quot; : &quot;password&quot;}
+                required
+                autoComplete={register ? &quot;new-password&quot; : &quot;current-password&quot;}
+              /&gt;
+              &lt;button
+                type=&quot;button&quot;
+                className=&quot;icon&quot;
+                aria-label=&quot;Toggle password&quot;
+                onClick={() =&gt; setShow(!show)}
+              &gt;
+                {show ? &lt;EyeOff /&gt; : &lt;Eye /&gt;}
+              &lt;/button&gt;
+            &lt;/span&gt;
+          &lt;/label&gt;
+          {register &amp;&amp; (
+            &lt;label&gt;
+              Confirm password
+              &lt;input
+                type=&quot;password&quot;
+                name=&quot;confirm&quot;
+                required
+                autoComplete=&quot;new-password&quot;
+              /&gt;
+              &lt;sub&gt;Use at least 8 characters and avoid common passwords.&lt;/sub&gt;
+            &lt;/label&gt;
+          )}
+          {error &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{error}&lt;/p&gt;}
+          &lt;button className=&quot;primary&quot; disabled={busy}&gt;
+            {busy ? &quot;Please wait…&quot; : register ? &quot;Create account&quot; : &quot;Sign in&quot;}
+            &lt;ArrowRight /&gt;
+          &lt;/button&gt;
+          {register ? (
+            &lt;&gt;
+              Already registered? &lt;Link to=&quot;/login&quot;&gt;Sign in&lt;/Link&gt;
+            &lt;/&gt;
+          ) : (
+            &lt;&gt;
+              New here? &lt;Link to=&quot;/register&quot;&gt;Create account&lt;/Link&gt;
+            &lt;/&gt;
+          )}
+        &lt;/form&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</pre></details></section><section id="p11"><a href="#top">↑ সূচি</a><h2>11 · User ও admin dashboard</h2><p>useEffect প্রথমবার API থেকে তালিকা আনে। map প্রতিটি item দেখায়। filter দিয়ে search এবং delete করা হয়। state সরাসরি বদলানোর বদলে setItems নতুন array দেয়। admin prop অনুযায়ী একই component আলাদা endpoint ব্যবহার করে।</p><p>একটি checkbox-এ click করলে PATCH যায়। সফল হলে server-এর উত্তর দিয়ে সংশ্লিষ্ট row বদলায়। একইভাবে pencil দিয়ে title বদলাও।</p><details open><summary>frontend/src/Dashboard.jsx</summary><button>Copy</button><pre>import React, { useEffect, useState } from &quot;react&quot;;
+import { Plus, Pencil, Trash2, ListChecks } from &quot;lucide-react&quot;;
+import { api } from &quot;./api&quot;;
+
+export default function Dashboard({ user, admin = false }) {
+  const [items, setItems] = useState([]);
+  const [error, setError] = useState(&quot;&quot;);
+  const [busy, setBusy] = useState(true);
+  const [query, setQuery] = useState(&quot;&quot;);
+  const path = admin ? &quot;members/&quot; : &quot;tasks/&quot;;
+  useEffect(() =&gt; {
+    api(path)
+      .then(setItems)
+      .catch((e) =&gt; setError(e.message))
+      .finally(() =&gt; setBusy(false));
+  }, [path]);
+
+  async function change(method, id, body) {
+    setError(&quot;&quot;);
+    setBusy(true);
+    try {
+      const updated = await api(id ? path + id + &quot;/&quot; : path, method, body);
+      setItems((current) =&gt; {
+        if (method === &quot;POST&quot;) return [updated, ...current];
+        if (method === &quot;DELETE&quot;) return current.filter((x) =&gt; x.id !== id);
+        return current.map((x) =&gt; (x.id === id ? { ...x, ...updated } : x));
+      });
+      return true;
+    } catch (e) {
+      setError(e.message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function add(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const title = form.elements.title.value.trim();
+    if (!title) return setError(&quot;Enter a study task.&quot;);
+    if (await change(&quot;POST&quot;, null, { title })) form.reset();
+  }
+  const count = items.filter((item) =&gt;
+    admin ? item.is_active : item.done,
+  ).length;
+  const visible = admin
+    ? items.filter((x) =&gt;
+        (x.username + &quot; &quot; + x.email)
+          .toLowerCase()
+          .includes(query.toLowerCase()),
+      )
+    : items;
+  return (
+    &lt;main className=&quot;desk&quot;&gt;
+      &lt;article&gt;
+        &lt;div&gt;
+          &lt;small&gt;{admin ? &quot;ADMIN DASHBOARD&quot; : &quot;MY DASHBOARD&quot;}&lt;/small&gt;
+          &lt;h2&gt;
+            {admin ? &quot;Member directory&quot; : &quot;Hello, &quot; + user.username + &quot;!&quot;}
+          &lt;/h2&gt;
+          &lt;span&gt;
+            {admin
+              ? &quot;Manage access to StudyDesk.&quot;
+              : &quot;What would you like to learn today?&quot;}
+          &lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div className=&quot;score&quot;&gt;
+          &lt;b&gt;
+            {count} / {items.length}
+          &lt;/b&gt;
+          {admin ? &quot;Active accounts&quot; : &quot;Tasks complete&quot;}
+          &lt;progress value={count} max={items.length || 1} /&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+      &lt;section&gt;
+        &lt;h3&gt;
+          &lt;ListChecks /&gt;
+          {admin ? &quot;All members&quot; : &quot;My study list&quot;}
+        &lt;/h3&gt;
+        {admin ? (
+          &lt;input
+            aria-label=&quot;Search members&quot;
+            placeholder=&quot;Search by username or email&quot;
+            value={query}
+            onChange={(e) =&gt; setQuery(e.target.value)}
+          /&gt;
+        ) : (
+          &lt;form className=&quot;add&quot; onSubmit={add}&gt;
+            &lt;input
+              name=&quot;title&quot;
+              placeholder=&quot;e.g. Practice Django serializers&quot;
+              aria-label=&quot;New task&quot;
+              required
+              maxLength={120}
+            /&gt;
+            &lt;button disabled={busy}&gt;
+              &lt;Plus /&gt; Add
+            &lt;/button&gt;
+          &lt;/form&gt;
+        )}
+        {error &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{error}&lt;/p&gt;}
+        {!visible.length &amp;&amp; (
+          &lt;p&gt;
+            {busy
+              ? &quot;Loading…&quot;
+              : error
+                ? &quot;&quot;
+                : admin
+                  ? &quot;No matching members.&quot;
+                  : &quot;Your list is empty. Add a task above to get started.&quot;}
+          &lt;/p&gt;
+        )}
+        {visible.map((x) =&gt;
+          admin ? (
+            &lt;div className=&quot;row&quot; key={x.id}&gt;
+              &lt;div className=&quot;grow&quot;&gt;
+                &lt;b&gt;{x.username}&lt;/b&gt;
+                &lt;p&gt;{x.email}&lt;/p&gt;
+              &lt;/div&gt;
+              &lt;small&gt;
+                {x.is_staff ? &quot;Admin&quot; : x.is_active ? &quot;Active&quot; : &quot;Inactive&quot;}
+              &lt;/small&gt;
+              {!x.is_staff &amp;&amp; (
+                &lt;button
+                  disabled={busy}
+                  onClick={() =&gt; {
+                    if (window.confirm(&quot;Change access for &quot; + x.username + &quot;?&quot;))
+                      change(&quot;PATCH&quot;, x.id, { is_active: !x.is_active });
+                  }}
+                &gt;
+                  {x.is_active ? &quot;Disable&quot; : &quot;Enable&quot;}
+                &lt;/button&gt;
+              )}
+            &lt;/div&gt;
+          ) : (
+            &lt;div className=&quot;row&quot; key={x.id}&gt;
+              &lt;label className=&quot;grow&quot;&gt;
+                &lt;input
+                  type=&quot;checkbox&quot;
+                  checked={x.done}
+                  disabled={busy}
+                  onChange={() =&gt; change(&quot;PATCH&quot;, x.id, { done: !x.done })}
+                /&gt;
+                {x.done ? &lt;s&gt;{x.title}&lt;/s&gt; : x.title}
+              &lt;/label&gt;
+              &lt;button
+                className=&quot;icon&quot;
+                aria-label=&quot;Edit&quot;
+                disabled={busy}
+                onClick={() =&gt; {
+                  const title = window.prompt(&quot;Edit task&quot;, x.title);
+                  if (title !== null) change(&quot;PATCH&quot;, x.id, { title });
+                }}
+              &gt;
+                &lt;Pencil /&gt;
+              &lt;/button&gt;
+              &lt;button
+                className=&quot;icon&quot;
+                aria-label=&quot;Delete&quot;
+                disabled={busy}
+                onClick={() =&gt; {
+                  if (window.confirm(&quot;Delete this task?&quot;))
+                    change(&quot;DELETE&quot;, x.id);
+                }}
+              &gt;
+                &lt;Trash2 /&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;
+          ),
+        )}
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}</pre></details><p>App user state রাখে। loadUser() /me/ থেকে role আনে। staff হলে /admin route এবং My tasks দুটোই পাওয়া যায়। অন্য ব্যবহারকারী /admin লিখলে নিজের dashboard-এ যায়।</p><details open><summary>frontend/src/main.jsx</summary><button>Copy</button><pre>import React, { useState, useEffect } from &quot;react&quot;;
+import { createRoot } from &quot;react-dom/client&quot;;
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  NavLink,
+} from &quot;react-router-dom&quot;;
+import { LogOut } from &quot;lucide-react&quot;;
+import { api, hasSession, logout } from &quot;./api&quot;;
+import Auth, { Brand } from &quot;./Auth&quot;;
+import Dashboard from &quot;./Dashboard&quot;;
+import &quot;./style.css&quot;;
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(hasSession);
+  const [problem, setProblem] = useState(&quot;&quot;);
+  async function loadUser() {
+    setUser(await api(&quot;me/&quot;));
+  }
+  useEffect(() =&gt; {
+    const reset = () =&gt; setUser(null);
+    window.addEventListener(&quot;signed-out&quot;, reset);
+    if (hasSession())
+      loadUser()
+        .catch((e) =&gt; setProblem(e.message))
+        .finally(() =&gt; setLoading(false));
+    return () =&gt; window.removeEventListener(&quot;signed-out&quot;, reset);
+  }, []);
+  if (loading) return &lt;p&gt;Opening StudyDesk…&lt;/p&gt;;
+  if (!user)
+    return (
+      &lt;&gt;
+        {problem &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{problem}&lt;/p&gt;}
+        &lt;Routes&gt;
+          &lt;Route
+            path=&quot;/login&quot;
+            element={&lt;Auth key=&quot;login&quot; onLogin={loadUser} /&gt;}
+          /&gt;
+          &lt;Route
+            path=&quot;/register&quot;
+            element={&lt;Auth key=&quot;register&quot; register onLogin={loadUser} /&gt;}
+          /&gt;
+          &lt;Route path=&quot;*&quot; element={&lt;Navigate to=&quot;/login&quot; replace /&gt;} /&gt;
+        &lt;/Routes&gt;
+      &lt;/&gt;
+    );
+  return (
+    &lt;&gt;
+      &lt;header&gt;
+        &lt;Brand /&gt;
+        &lt;nav&gt;
+          &lt;NavLink to=&quot;/dashboard&quot;&gt;My tasks&lt;/NavLink&gt;
+          {user.is_staff &amp;&amp; &lt;NavLink to=&quot;/admin&quot;&gt;Admin&lt;/NavLink&gt;}
+          &lt;button
+            className=&quot;icon&quot;
+            onClick={() =&gt; {
+              setProblem(&quot;&quot;);
+              logout().catch(() =&gt;
+                setProblem(
+                  &quot;Signed out locally. Server logout could not be confirmed.&quot;,
+                ),
+              );
+            }}
+          &gt;
+            &lt;LogOut /&gt; Sign out
+          &lt;/button&gt;
+        &lt;/nav&gt;
+      &lt;/header&gt;
+      &lt;Routes&gt;
+        &lt;Route
+          path=&quot;/dashboard&quot;
+          element={&lt;Dashboard key=&quot;tasks&quot; user={user} /&gt;}
+        /&gt;
+        {user.is_staff &amp;&amp; (
+          &lt;Route
+            path=&quot;/admin&quot;
+            element={&lt;Dashboard key=&quot;members&quot; admin user={user} /&gt;}
+          /&gt;
+        )}
+        &lt;Route
+          path=&quot;*&quot;
+          element={
+            &lt;Navigate to={user.is_staff ? &quot;/admin&quot; : &quot;/dashboard&quot;} replace /&gt;
+          }
+        /&gt;
+      &lt;/Routes&gt;
+    &lt;/&gt;
+  );
+}
+createRoot(document.getElementById(&quot;root&quot;)).render(
+  &lt;BrowserRouter&gt;
+    &lt;App /&gt;
+  &lt;/BrowserRouter&gt;,
+);</pre></details><p>Grid দিয়ে login layout, Flexbox দিয়ে navigation ও task row। ছোট screen-এ media query এক কলাম দেখায়।</p><details open><summary>frontend/src/style.css</summary><button>Copy</button><pre>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f6ef;
+  color: #163b34;
+  font:
+    16px/1.5 &quot;Segoe UI&quot;,
+    Arial,
+    sans-serif;
+}
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1050px;
+  margin: 5vh auto;
+  background: white;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 20px 65px #143d3310;
+  width: 94%;
+}
+aside,
+article {
+  background: #103e38;
+  color: white;
+}
+aside {
+  padding: 11%;
+  display: flex;
+  flex-direction: column;
+}
+.brand,
+button,
+header,
+nav,
+.row,
+.add,
+h3,
+.grow:has(input),
+article {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  font-size: 23px;
+  letter-spacing: -1px;
+}
+.brand svg {
+  color: #45b78c;
+  width: 30px;
+  height: 30px;
+}
+aside &gt; svg {
+  margin-top: auto;
+  width: 100%;
+}
+h1,
+h2 {
+  letter-spacing: -1.7px;
+  line-height: 1.1;
+  margin: 12px 0;
+}
+h1 {
+  font-size: clamp(38px, 4vw, 58px);
+  margin-top: 70px;
+}
+em,
+article small {
+  color: #a5edc6;
+  font-style: normal;
+}
+p {
+  color: #61736e;
+  margin: 8px 0 20px;
+}
+aside p {
+  color: #d1e6dd;
+  font-size: 18px;
+}
+.auth section {
+  padding: 10% 13%;
+  align-self: center;
+  font-size: 15px;
+}
+h2 {
+  font-size: 36px;
+}
+small {
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  font-size: 12px;
+  color: #167454;
+}
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: 600;
+}
+input,
+button {
+  font: inherit;
+  border-radius: 10px;
+  padding: 12px 15px;
+}
+input {
+  border: 1px solid #cfdcd6;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  font-weight: 400;
+  outline-color: #168062;
+}
+label input {
+  margin-top: 5px;
+}
+input[type=&quot;checkbox&quot;] {
+  width: 20px;
+  height: 20px;
+  accent-color: #127257;
+  flex: none;
+  margin: 0;
+}
+button {
+  cursor: pointer;
+  justify-content: center;
+  background: #12684f;
+  color: white;
+  border: none;
+  font-weight: 600;
+}
+button:hover {
+  background: #0a503d;
+}
+button:disabled {
+  opacity: 0.65;
+}
+button svg {
+  width: 19px;
+  height: 19px;
+}
+.icon {
+  background: transparent;
+  color: #43645a;
+  padding: 9px;
+  gap: 6px;
+}
+.icon:hover,
+.active {
+  background: #e3f3ea;
+  color: #10563e;
+}
+.pass {
+  position: relative;
+  display: block;
+}
+.pass input {
+  padding-right: 48px;
+}
+.pass button {
+  position: absolute;
+  right: 6px;
+  top: 11px;
+}
+.primary {
+  width: 100%;
+  margin: 24px 0 18px;
+}
+a {
+  color: #12684f;
+  font-weight: 600;
+}
+sub {
+  display: block;
+  font-weight: 400;
+  color: #61736e;
+}
+[role=&quot;alert&quot;] {
+  color: #aa3422;
+  background: #fff1e8;
+  padding: 10px;
+}
+header,
+article {
+  justify-content: space-between;
+}
+header {
+  background: white;
+  padding: 18px 7%;
+}
+nav a {
+  padding: 8px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.desk {
+  width: min(94%, 880px);
+  margin: 45px auto;
+}
+article,
+.desk section {
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.desk section {
+  background: white;
+}
+.score {
+  display: grid;
+  gap: 5px;
+  color: #cbf2dd;
+}
+.score b {
+  font-size: 26px;
+}
+progress {
+  accent-color: #ffcb77;
+}
+h3 {
+  margin-top: 0;
+  font-size: 22px;
+}
+.row {
+  padding: 15px 0;
+  border-bottom: 1px solid #e5ede9;
+}
+.row p,
+.row label {
+  margin: 0;
+}
+.grow,
+article div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+article .score {
+  flex: none;
+}
+s {
+  color: #799087;
+}
+@media (max-width: 740px) {
+  .auth {
+    display: block;
+    margin: 14px auto;
+  }
+  aside {
+    padding: 20px;
+  }
+  aside &gt; svg,
+  aside p,
+  h1 {
+    display: none;
+  }
+  .auth section {
+    padding: 30px 7%;
+  }
+  header,
+  article {
+    flex-direction: column;
+    gap: 16px;
+  }
+  nav,
+  .row {
+    gap: 4px;
+    font-size: 14px;
+  }
+  article {
+    align-items: start;
+  }
+  .desk {
+    margin: 18px auto;
+  }
+  .desk section,
+  article {
+    padding: 19px;
+  }
+  .row button {
+    padding: 8px;
+  }
+  h2 {
+    font-size: 30px;
+  }
+}</pre></details></section><section id="p12"><a href="#top">↑ সূচি</a><h2>12 · ওয়েবসাইট চালাও ও request দেখো</h2><p>প্রথম terminal-এ Django এবং দ্বিতীয়টিতে Vite চালু রাখো। http://127.0.0.1:5173 খুলে Create account চাপো। নতুন username দিয়ে register করো।</p><details open><summary>CMD · Terminal 2 · frontend</summary><button>Copy</button><pre>npm run dev</pre></details><ol><li>F12 → Network → Fetch/XHR খোলো। একটি task যোগ করো। POST /api/tasks/ → Payload-এ title, Response-এ id ও done দেখো।</li><li>Checkbox চাপো। PATCH এর body দেখো। Reload করলে refresh → me → tasks মিলিয়ে দেখো।</li><li>pgAdmin-এ studydesk database-এর Query Tool-এ নিচের SELECT চালিয়ে তথ্য মিলিয়ে নাও।</li><li>Sign out করে অন্য username দিয়ে register করো। প্রথমজনের task দেখাবে না।</li><li>আবার Sign out করে createsuperuser-এর username দিয়ে login করো। Admin থেকে একটি সাধারণ account Disable করো। ওই account দিয়ে login ব্যর্থ হবে। আবার Enable করে দেখো।</li></ol><details open><summary>SQL · studydesk</summary><button>Copy</button><pre>SELECT t.id, u.username, t.title, t.done
+FROM desk_task t JOIN auth_user u ON t.owner_id = u.id
+ORDER BY t.id DESC;</pre></details></section><section id="p13"><a href="#top">↑ সূচি</a><h2>13 · Test ও সমস্যা সমাধান</h2><p>Django test আলাদা test_studydesk database তৈরি করে। এটি চালাতে local role-এর CREATEDB দরকার। শুধুমাত্র test করতে চাইলে pgAdmin-এ postgres admin দিয়ে প্রথম SQL চালাও। Test শেষে দ্বিতীয় SQL দিয়ে অনুমতি সরাও। সাধারণভাবে app চালাতে এই অনুমতি লাগে না।</p><details open><summary>SQL · test-এর আগে</summary><button>Copy</button><pre>ALTER ROLE desk_user CREATEDB;</pre></details><details open><summary>CMD · তৃতীয় terminal · মূল folder</summary><button>Copy</button><pre>.venv\Scripts\activate.bat
+cd backend
+python manage.py test
+cd ..\frontend
+npm run build</pre></details><details open><summary>SQL · test-এর পরে</summary><button>Copy</button><pre>ALTER ROLE desk_user NOCREATEDB;</pre></details><p>চারটি test-এ দুর্বল password, duplicate username, JWT refresh, logout, task ownership ও staff permission যাচাই করা হয়।</p><details open><summary>backend/desk/tests.py</summary><button>Copy</button><pre>from django.contrib.auth.models import User
+from rest_framework.test import APITestCase, APIClient
+from .models import Task
+
+
+class DeskTests(APITestCase):
+    def setUp(self):
+        self.data = dict(username=&quot;learner&quot;, email=&quot;test@example.com&quot;,
+                         password=&quot;Notebook9!Sky&quot;)
+        result = self.client.post(&quot;/api/register/&quot;, {**self.data, &quot;is_staff&quot;: True})
+        self.assertEqual(result.status_code, 201)
+        self.assertNotIn(&quot;password&quot;, result.data)
+        self.user = User.objects.get(username=&quot;learner&quot;)
+        self.assertFalse(self.user.is_staff)
+        self.staff = User.objects.create_user(username=&quot;teacher&quot;, is_staff=True)
+
+    def login(self):
+        pair = self.client.post(&quot;/api/login/&quot;, self.data).data
+        self.client.credentials(HTTP_AUTHORIZATION=&quot;Bearer &quot; + pair[&quot;access&quot;])
+        return {&quot;refresh&quot;: pair[&quot;refresh&quot;]}
+
+    def test_registration(self):
+        self.assertEqual(self.client.post(&quot;/api/register/&quot;, self.data).status_code, 400)
+        weak = dict(self.data, username=&quot;second&quot;, password=&quot;123&quot;)
+        self.assertEqual(self.client.post(&quot;/api/register/&quot;, weak).status_code, 400)
+
+    def test_session(self):
+        self.assertEqual(self.client.get(&quot;/api/me/&quot;).status_code, 401)
+        token = self.login()
+        self.assertEqual(self.client.get(&quot;/api/me/&quot;).data[&quot;id&quot;], self.user.pk)
+        self.assertIn(&quot;access&quot;, self.client.post(&quot;/api/refresh/&quot;, token).data)
+        self.assertEqual(self.client.post(&quot;/api/logout/&quot;, token).status_code, 200)
+        self.assertEqual(self.client.post(&quot;/api/refresh/&quot;, token).status_code, 401)
+
+    def test_private_tasks(self):
+        self.login()
+        result = self.client.post(&quot;/api/tasks/&quot;, {&quot;title&quot;: &quot;Read&quot;, &quot;owner&quot;: self.staff.id})
+        task = Task.objects.get(pk=result.data[&quot;id&quot;])
+        self.assertEqual(task.owner, self.user)
+        url = f&quot;/api/tasks/{task.pk}/&quot;
+        self.assertTrue(self.client.patch(url, {&quot;done&quot;: True}).data[&quot;done&quot;])
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get(&quot;/api/tasks/&quot;).data, [])
+        self.assertEqual(self.client.patch(url, {&quot;title&quot;: &quot;No&quot;}).status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.delete(url).status_code, 204)
+
+    def test_permissions(self):
+        self.login()
+        url = f&quot;/api/members/{self.user.id}/&quot;
+        change = {&quot;is_active&quot;: False}
+        self.assertEqual(self.client.get(&quot;/api/members/&quot;).status_code, 403)
+        self.assertEqual(self.client.patch(url, change).status_code, 403)
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get(&quot;/api/members/&quot;).status_code, 200)
+        self.assertEqual(self.client.patch(f&quot;/api/members/{self.staff.id}/&quot;, change).status_code, 404)
+        self.assertFalse(self.client.patch(url, change).data[&quot;is_active&quot;])
+        self.client = APIClient()
+        self.assertEqual(self.client.post(&quot;/api/login/&quot;, self.data).status_code, 401)</pre></details><p>ModuleNotFoundError এলে .venv activate করে requirements আবার install করো। Connection refused হলে Windows Services-এ PostgreSQL চালু কি না এবং port মিলছে কি না দেখো। Password authentication failed হলে .env-এর desk_user password মিলিয়ে Django restart করো। relation does not exist হলে migrate চালাও। 5173-এ proxy error হলে প্রথম terminal-এর error দেখো।</p></section><section id="p14"><a href="#top">↑ সূচি</a><h2>14 · Git থেকে GitHub</h2><p>মূল StudyDesk ফোল্ডারে নতুন CMD খোলো। Git প্রথমবার ব্যবহার করলে নিজের নাম ও GitHub-এর verified email বসাও। Git status-এ .env, node_modules বা .venv থাকলে commit করার আগে .gitignore ঠিক করো। ZIP-এ কোনো Git history নেই।</p><details open><summary>CMD · পরিচয় ও প্রথম commit</summary><button>Copy</button><pre>git config user.name &quot;Md. Sakibul Hoque&quot;
+git config user.email &quot;YOUR_GITHUB_EMAIL&quot;
+git check-ignore backend/.env
+git add .gitignore backend
+git status
+git commit -m &quot;Build JWT authentication and private task API&quot;
+git add frontend
+git commit -m &quot;Connect React dashboards to DRF&quot;
+git add .
+git status
+git commit -m &quot;Document local setup and practice steps&quot;</pre></details><p>শেষ ধাপে নতুন ফাইল না থাকলে nothing to commit স্বাভাবিক। GitHub-এ নিজের Sakibul786 account-এ StudyDesk নামে খালি repository বানাও। README বা license যোগ না করে নিচের command দাও। অন্য নাম নিলে URL বদলাবে।</p><details open><summary>CMD · প্রথম push</summary><button>Copy</button><pre>git remote add origin https://github.com/Sakibul786/StudyDesk.git
+git remote -v
+git push -u origin main</pre></details></section><section id="p15"><a href="#top">↑ সূচি</a><h2>15 · নিজে একটি feature বানাও</h2><p>লক্ষ্য হলো dashboard-এ শুধু অসম্পূর্ণ task দেখানোর checkbox যোগ করা। নতুন branch খোলো। Dashboard.jsx-এ query state-এর নিচে নিচের state বসাও। visible-এর ternary expression-এ শেষের : items অংশটি নিচের expression দিয়ে বদলাও। তারপর return-এর ভিতর h3-এর পরে নতুন label বসাও।</p><details open><summary>CMD · মূল folder</summary><button>Copy</button><pre>git switch -c feature/pending-filter</pre></details><details open><summary>১ · state</summary><button>Copy</button><pre>const [pendingOnly, setPendingOnly] = useState(false);</pre></details><details open><summary>২ · শুধু user list-এর expression</summary><button>Copy</button><pre>: items.filter(x =&gt; !pendingOnly || !x.done);</pre></details><details open><summary>৩ · JSX</summary><button>Copy</button><pre>{!admin &amp;&amp; (
+  &lt;label&gt;
+    &lt;input type=&quot;checkbox&quot; checked={pendingOnly}
+      onChange={e =&gt; setPendingOnly(e.target.checked)} /&gt;
+    Show pending only
+  &lt;/label&gt;
+)}</pre></details><p>দুটি task-এর একটি সম্পন্ন করে filter চালু ও বন্ধ করো। Total যেন না বদলায়। নিজের চ্যালেঞ্জ হিসেবে সব task সম্পন্ন হলে “No pending tasks” দেখাও।</p><details open><summary>CMD · পরিবর্তন দেখে merge</summary><button>Copy</button><pre>git diff
+git add frontend/src/Dashboard.jsx
+git commit -m &quot;Filter unfinished study tasks&quot;
+git switch main
+git merge feature/pending-filter
+git push
+git log --oneline -5</pre></details></section><section id="p16"><a href="#top">↑ সূচি</a><h2>16 · পরের দিন আবার চালাতে</h2><p>VS Code-এ একই ফোল্ডার খুলো। PostgreSQL service চালু থাকলে নিচের দুই terminal যথেষ্ট। নতুন করে .env, database বা superuser তৈরি করতে হবে না। বন্ধ করতে দুই terminal-এ Ctrl+C চাপো।</p><details open><summary>Terminal 1</summary><button>Copy</button><pre>.venv\Scripts\activate.bat
+cd backend
+python manage.py runserver</pre></details><details open><summary>Terminal 2</summary><button>Copy</button><pre>cd frontend
+npm run dev</pre></details></section><script>document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Ctrl+C"}setTimeout(()=>b.textContent="Copy",1800)})</script></html>
